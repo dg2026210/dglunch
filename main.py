@@ -1,97 +1,32 @@
-import streamlit as st
+dglunch/
+├── main.py
+└── requirements.txt
 
-# ------------------------------------------------------------
-# 1. 페이지 기본 설정 (브라우저 탭에 보이는 제목과 아이콘)
-# ------------------------------------------------------------
-st.set_page_config(page_title="두근두근 급식실", page_icon="💖")
+streamlit>=1.37
+streamlit-local-storage
 
-# ------------------------------------------------------------
-# 2. 앱 제목과 날짜 보여주기
-# ------------------------------------------------------------
-st.title("두근두근 급식실")
-st.subheader("12월 3일(목) 점심 메뉴")
-
-# ------------------------------------------------------------
-# 3. 메뉴 이름과 그림 주소를 리스트로 저장
-#    - 리스트 안의 각 항목은 (메뉴 이름, 그림 주소) 한 쌍이에요.
-# ------------------------------------------------------------
-menu_list = [
-    ("친환경잡곡밥", "https://greatsong.github.io/screens/meal/d/c53d23e437.webp"),
-    ("꿀호떡", "https://greatsong.github.io/screens/meal/d/59b516dc57.webp"),
-    ("설렁탕", "https://greatsong.github.io/screens/meal/d/5e8289afa5.webp"),
-    ("고등어무조림", "https://greatsong.github.io/screens/meal/d/99642e7234.webp"),
-    ("시금치나물", "https://greatsong.github.io/screens/meal/d/84e0a53dd7.webp"),
-    ("미트볼데리야끼볶음", "https://greatsong.github.io/screens/meal/d/9a1ecd6e01.webp"),
-    ("배추김치", "https://greatsong.github.io/screens/meal/d/5c64fa15e3.webp"),
-]
-
-# ------------------------------------------------------------
-# 4. 하트 수 저장 공간 만들기
-#    - 메뉴 개수만큼 0을 넣은 리스트를 만들어요. (예: [0, 0, 0, ...])
-#    - 번호(index)로 하트 수를 찾기 때문에 이름이 같아도 헷갈리지 않아요.
-# ------------------------------------------------------------
-if "hearts" not in st.session_state:
-    st.session_state["hearts"] = [0] * len(menu_list)
-
-
-# ------------------------------------------------------------
-# 5. 버튼을 눌렀을 때 실행되는 함수
-#    - 눌린 메뉴의 번호(index)에 해당하는 하트 수를 1 올려요.
-# ------------------------------------------------------------
-def add_heart(index):
-    st.session_state["hearts"][index] += 1
-
-
-# ------------------------------------------------------------
-# 6. 메뉴를 한 줄씩 보여주기
-#    - enumerate는 번호(0, 1, 2, ...)와 항목을 함께 꺼내 줘요.
-#    - 한 줄을 세 칸(그림 / 메뉴 이름 / 버튼)으로 나눠요.
-# ------------------------------------------------------------
-for i, (name, image_url) in enumerate(menu_list):
-    col_image, col_name, col_button = st.columns([1, 2, 2])
-
-    # 왼쪽 칸: 메뉴 그림 보여주기
-    with col_image:
-        st.image(image_url, width=100)
-
-    # 가운데 칸: 메뉴 이름을 글자로 보여주기
-    with col_name:
-        st.write(f"🍽️ {name}")
-
-    # 오른쪽 칸: 하트 버튼 (버튼 글자에 하트 수가 보임)
-    with col_button:
-        st.button(
-            f"❤️ {st.session_state['hearts'][i]}",
-            key=f"heart_button_{i}",   # 번호가 다르니 key도 항상 달라요
-            on_click=add_heart,        # 눌렀을 때 실행할 함수
-            args=(i,),                 # 함수에 넘겨줄 값(메뉴 번호)
-        )
 # main.py
-# '두근두근 급식실' 스트림릿 앱 (급식실 배경 꾸미기 버전)
-# - 투표 여부를 각자 브라우저(localStorage)에 저장해서
-#   같은 와이파이를 써도 기기마다 따로 투표할 수 있어요.
-# - 하트 수는 모든 접속자가 함께 쓰는 서버 저장소에 모아요.
+# '두근두근 급식실' 스트림릿 앱 (최종 정리 버전)
+# 기능: 메뉴 그림 + 하트 투표 + 1인 1투표(브라우저 기록) + 급식실 배경
+# 실행 방법(내 컴퓨터): streamlit run main.py
 
 import threading
 import streamlit as st
 from streamlit_local_storage import LocalStorage
 
 # ------------------------------------------------------------
-# 1. 페이지 기본 설정
+# 1. 페이지 기본 설정 (브라우저 탭 제목과 아이콘)
 # ------------------------------------------------------------
 st.set_page_config(page_title="두근두근 급식실", page_icon="💖")
 
 # ------------------------------------------------------------
 # 2. 급식실 분위기 꾸미기 (CSS)
 #    - CSS는 색, 배경, 모양을 정해 주는 웹 꾸미기 언어예요.
-#    - 배경: 따뜻한 크림색 + 식당 타일 느낌의 체크무늬
-#    - 메뉴 한 줄(식판 칸) 꾸미기는 아래 카드 스타일에서 해요.
-#    - 스트림릿 버전에 따라 일부 꾸밈이 달리 보일 수 있어요.
 # ------------------------------------------------------------
 st.markdown(
     """
     <style>
-    /* 전체 배경: 크림색 바탕에 은은한 체크무늬(급식실 타일 느낌) */
+    /* 전체 배경: 크림색 바탕 + 은은한 체크무늬(급식실 타일 느낌) */
     .stApp {
         background-color: #FFF8E7;
         background-image:
@@ -100,12 +35,12 @@ st.markdown(
         background-size: 32px 32px;
     }
 
-    /* 제목과 부제목 색: 따뜻한 주황 갈색 */
+    /* 제목 색 */
     h1, h2, h3 {
         color: #8D4B1F !important;
     }
 
-    /* 메뉴 한 줄을 식판 칸처럼 보이게 하는 카드 스타일 */
+    /* 메뉴 한 줄을 식판 칸처럼 보이게 하는 카드 */
     div[data-testid="stHorizontalBlock"] {
         background-color: #FFFFFF;
         border: 2px solid #F3D9A4;
@@ -116,7 +51,7 @@ st.markdown(
         align-items: center;
     }
 
-    /* 그림 모서리를 둥글게 */
+    /* 그림 모서리 둥글게 */
     div[data-testid="stImage"] img {
         border-radius: 12px;
     }
@@ -142,14 +77,17 @@ st.markdown(
     }
     </style>
     """,
-    unsafe_allow_html=True,  # HTML/CSS를 그대로 사용하겠다는 뜻
+    unsafe_allow_html=True,  # HTML/CSS를 그대로 쓰겠다는 뜻
 )
 
+# ------------------------------------------------------------
+# 3. 제목과 날짜
+# ------------------------------------------------------------
 st.title("🍚 두근두근 급식실")
 st.subheader("12월 3일(목) 점심 메뉴")
 
 # ------------------------------------------------------------
-# 3. 메뉴 이름과 그림 주소
+# 4. 메뉴 이름과 그림 주소 (이름, 주소) 묶음의 리스트
 # ------------------------------------------------------------
 menu_list = [
     ("친환경잡곡밥", "https://greatsong.github.io/screens/meal/d/c53d23e437.webp"),
@@ -163,8 +101,10 @@ menu_list = [
 
 
 # ------------------------------------------------------------
-# 4. 모든 접속자가 함께 쓰는 서버 저장소 (하트 수 합계)
-#    - 서버를 재시작하면 0으로 초기화돼요.
+# 5. 모든 접속자가 함께 쓰는 서버 저장소 (하트 수 합계)
+#    - @st.cache_resource: 새로고침해도, 다른 사람이 접속해도 같은 저장소를 공유해요.
+#    - 앱 서버를 재시작(Reboot)하면 하트 수가 0으로 초기화돼요.
+#    - lock: 여러 명이 동시에 눌러도 숫자가 꼬이지 않게 해 주는 자물쇠예요.
 # ------------------------------------------------------------
 @st.cache_resource
 def get_store():
@@ -174,16 +114,17 @@ def get_store():
 store = get_store()
 
 # ------------------------------------------------------------
-# 5. 브라우저 저장소 연결
-#    - 이 브라우저에 저장된 투표 기록을 읽어 와요.
-#    - 값이 없으면(아직 투표 안 함) None이에요.
+# 6. 브라우저 저장소 연결 (내 브라우저에 "투표했어요" 표시 저장)
+#    - 같은 와이파이를 써도 기기마다 따로 투표할 수 있어요.
+#    - 값이 없으면 아직 투표하지 않은 거예요(None).
 # ------------------------------------------------------------
+STORAGE_KEY = "lunch_vote_1203"
 local_storage = LocalStorage()
-saved_vote = local_storage.getItem("lunch_vote_1203")
+saved_vote = local_storage.getItem(STORAGE_KEY)
 
 
 def to_index(value):
-    """저장된 값을 메뉴 번호(정수)로 바꿔요. 못 바꾸면 None."""
+    """저장된 값을 메뉴 번호(정수)로 바꿔요. 바꿀 수 없으면 None."""
     try:
         number = int(value)
         if 0 <= number < len(menu_list):
@@ -193,12 +134,12 @@ def to_index(value):
     return None
 
 
-# 이번 접속에서 방금 투표했다면 session_state 값을 우선 사용해요.
+# 방금 투표했다면 session_state 값을, 아니면 브라우저에 저장된 값을 사용해요.
 my_vote = st.session_state.get("my_vote", to_index(saved_vote))
 
 
 # ------------------------------------------------------------
-# 6. 버튼을 눌렀을 때 실행되는 함수
+# 7. 하트 버튼을 눌렀을 때 실행되는 함수
 # ------------------------------------------------------------
 def add_heart(index):
     if st.session_state.get("my_vote") is not None:
@@ -206,18 +147,19 @@ def add_heart(index):
     with store["lock"]:
         store["hearts"][index] += 1
     st.session_state["my_vote"] = index
-    # 브라우저에도 기록해서 새로고침해도 기억하게 해요.
-    local_storage.setItem("lunch_vote_1203", index, key="save_vote")
 
 
 # ------------------------------------------------------------
-# 7. 화면 보여주기
+# 8. 안내 문구 보여주기
 # ------------------------------------------------------------
 if my_vote is None:
     st.info("가장 맛있어 보이는 메뉴에 하트를 눌러 주세요. 투표는 한 번만 할 수 있어요!")
 else:
     st.success(f"투표 완료! 내가 고른 메뉴: 💖 {menu_list[my_vote][0]}")
 
+# ------------------------------------------------------------
+# 9. 메뉴를 한 줄씩 보여주기 (그림 / 이름 / 하트 버튼)
+# ------------------------------------------------------------
 for i, (name, image_url) in enumerate(menu_list):
     col_image, col_name, col_button = st.columns([1, 2, 2])
 
@@ -230,8 +172,15 @@ for i, (name, image_url) in enumerate(menu_list):
     with col_button:
         st.button(
             f"❤️ {store['hearts'][i]}",
-            key=f"heart_button_{i}",
+            key=f"heart_button_{i}",       # 버튼마다 다른 key (번호 사용)
             on_click=add_heart,
             args=(i,),
             disabled=(my_vote is not None),  # 투표했으면 버튼 비활성화
         )
+
+# ------------------------------------------------------------
+# 10. 투표했다면 내 브라우저에도 기록하기
+#     - 화면을 그리는 본문에서 저장해야 브라우저에 확실히 전달돼요.
+# ------------------------------------------------------------
+if st.session_state.get("my_vote") is not None:
+    local_storage.setItem(STORAGE_KEY, st.session_state["my_vote"], key="save_vote")
