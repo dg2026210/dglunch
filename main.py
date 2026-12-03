@@ -1,6 +1,3 @@
-streamlit>=1.37
-streamlit-local-storage
-
 # main.py
 # '두근두근 급식실' 스트림릿 앱 (최종 정리 버전)
 # 기능: 메뉴 그림 + 하트 투표 + 1인 1투표(브라우저 기록) + 급식실 배경
