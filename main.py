@@ -67,3 +67,81 @@ for menu in menus:
             on_click=add_heart,           # 눌렀을 때 실행할 함수
             args=(menu,),                 # 함수에 넘겨줄 값(메뉴 이름)
         )
+
+# main.py
+# '두근두근 급식실' 스트림릿 앱 (메뉴 그림 추가 버전)
+# 실행 방법(내 컴퓨터): streamlit run main.py
+
+import streamlit as st
+
+# ------------------------------------------------------------
+# 1. 페이지 기본 설정 (브라우저 탭에 보이는 제목과 아이콘)
+# ------------------------------------------------------------
+st.set_page_config(page_title="두근두근 급식실", page_icon="💖")
+
+# ------------------------------------------------------------
+# 2. 앱 제목과 날짜 보여주기
+# ------------------------------------------------------------
+st.title("두근두근 급식실")
+st.subheader("12월 3일(목) 점심 메뉴")
+
+# ------------------------------------------------------------
+# 3. 메뉴 이름과 그림 주소를 딕셔너리로 저장
+#    - 딕셔너리는 "이름: 값" 형태로 짝지어 저장하는 방법이에요.
+#    - 왼쪽이 메뉴 이름, 오른쪽이 그림 주소(URL)예요.
+# ------------------------------------------------------------
+menu_images = {
+    "친환경잡곡밥": "https://greatsong.github.io/screens/meal/d/c53d23e437.webp",
+    "꿀호떡": "https://greatsong.github.io/screens/meal/d/59b516dc57.webp",
+    "설렁탕": "https://greatsong.github.io/screens/meal/d/5e8289afa5.webp",
+    "고등어무조림": "https://greatsong.github.io/screens/meal/d/99642e7234.webp",
+    "시금치나물": "https://greatsong.github.io/screens/meal/d/84e0a53dd7.webp",
+    "미트볼데리야끼볶음": "https://greatsong.github.io/screens/meal/d/9a1ecd6e01.webp",
+    "배추김치": "https://greatsong.github.io/screens/meal/d/5c64fa15e3.webp",
+}
+
+# 메뉴 이름만 따로 리스트로 만들어 두면 반복문에서 쓰기 편해요.
+menus = list(menu_images.keys())
+
+# ------------------------------------------------------------
+# 4. 하트 수 저장 공간 만들기
+#    - session_state는 버튼을 눌러 화면이 다시 실행되어도
+#      값을 기억해 주는 저장 공간이에요.
+#    - 처음 앱이 열렸을 때만 모든 메뉴의 하트 수를 0으로 만들어요.
+# ------------------------------------------------------------
+if "hearts" not in st.session_state:
+    st.session_state["hearts"] = {menu: 0 for menu in menus}
+
+
+# ------------------------------------------------------------
+# 5. 버튼을 눌렀을 때 실행되는 함수
+#    - 해당 메뉴의 하트 수를 1 올려요.
+# ------------------------------------------------------------
+def add_heart(menu_name):
+    st.session_state["hearts"][menu_name] += 1
+
+
+# ------------------------------------------------------------
+# 6. 메뉴를 한 줄씩 보여주기
+#    - st.columns로 한 줄을 세 칸(그림 / 메뉴 이름 / 버튼)으로 나눠요.
+#    - [1, 2, 2]는 각 칸의 너비 비율이에요.
+# ------------------------------------------------------------
+for menu in menus:
+    col_image, col_name, col_button = st.columns([1, 2, 2])
+
+    # 왼쪽 칸: 메뉴 그림 보여주기 (width는 그림 너비, 단위는 픽셀)
+    with col_image:
+        st.image(menu_images[menu], width=100)
+
+    # 가운데 칸: 메뉴 이름을 글자로 보여주기
+    with col_name:
+        st.write(f"🍽️ {menu}")
+
+    # 오른쪽 칸: 하트 버튼 (버튼 글자에 하트 수가 보임)
+    with col_button:
+        st.button(
+            f"❤️ {st.session_state['hearts'][menu]}",
+            key=f"heart_{menu}",          # 버튼마다 서로 다른 이름표(key)가 필요해요
+            on_click=add_heart,           # 눌렀을 때 실행할 함수
+            args=(menu,),                 # 함수에 넘겨줄 값(메뉴 이름)
+        )
